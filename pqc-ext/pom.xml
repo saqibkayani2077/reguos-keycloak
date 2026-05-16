@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.reguos.keycloak</groupId>
+        <artifactId>reguos-keycloak-parent</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>pqc-ext</artifactId>
+    <packaging>jar</packaging>
+
+    <name>ReguOS Keycloak :: Post-Quantum Crypto (ML-DSA)</name>
+    <description>
+        Plan 16 v0.1. Registers ML-DSA (Dilithium / FIPS 204) signing as a Keycloak
+        SignatureProvider and KeyProvider, backed by BouncyCastle's pure-Java PQC
+        implementation. Parameter sets ML-DSA-44, ML-DSA-65, ML-DSA-87. ML-KEM
+        (Kyber / FIPS 203) and a liboqs-backed swap-in are scoped for v0.2.
+    </description>
+
+    <properties>
+        <bouncycastle.version>1.84</bouncycastle.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>keycloak-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>keycloak-server-spi</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>keycloak-server-spi-private</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.keycloak</groupId>
+            <artifactId>keycloak-services</artifactId>
+        </dependency>
+
+        <!--
+            BouncyCastle 1.79+ ships ML-DSA in the main provider
+            (org.bouncycastle.jcajce.spec.MLDSAParameterSpec, registered by
+            BouncyCastleProvider). The separate pqc provider is no longer
+            required for ML-DSA. We pin to 1.84 (the latest release at the
+            time of writing) and ship it inside the JAR so the operator
+            does not need to add BC to Keycloak's classpath.
+        -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>pqc-ext-${project.version}</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Implementation-Title>reguos-keycloak-pqc-ext</Implementation-Title>
+                            <Implementation-Version>${project.version}</Implementation-Version>
+                            <Bouncycastle-Version>${bouncycastle.version}</Bouncycastle-Version>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  ~ Copyright 2026 ReguOS Authors.
+  ~ Licensed under the Apache License, Version 2.0.
+  ~
+  ~ Liquibase changelog for the agent-trust delegation grant store.
+  ~ Picked up by Keycloak's JpaEntityProvider SPI; run automatically on
+  ~ Keycloak startup against whatever DB the realm is configured to use
+  ~ (H2 by default, Postgres/MariaDB/etc in production).
+  -->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet author="reguos" id="agent-trust-0.2.0-create-grants">
+        <createTable tableName="agent_trust_delegation_grants">
+            <column name="id" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="realm_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="principal_user_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="agent_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <!--
+                TEXT is the portable choice across H2/Postgres/MariaDB/Oracle
+                (Oracle treats it as CLOB). Keycloak's own changelogs use TEXT
+                for similarly-sized JSON-ish blobs.
+            -->
+            <column name="scopes_json" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="issuer_user_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="audit_trail_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- Soft-delete: NULL while active, set on revoke. -->
+            <column name="revoked_at" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_atdg_realm" tableName="agent_trust_delegation_grants">
+            <column name="realm_id"/>
+        </createIndex>
+        <createIndex indexName="idx_atdg_principal" tableName="agent_trust_delegation_grants">
+            <column name="principal_user_id"/>
+        </createIndex>
+        <createIndex indexName="idx_atdg_agent" tableName="agent_trust_delegation_grants">
+            <column name="agent_id"/>
+        </createIndex>
+        <createIndex indexName="idx_atdg_audit_trail" tableName="agent_trust_delegation_grants">
+            <column name="audit_trail_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
